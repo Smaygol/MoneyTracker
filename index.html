@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" x-data="vibeTracker()" :class="{ 'dark': darkMode }">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Tracker Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-2xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold tracking-tight">💰 Money Tracker</h1>
+            <button @click="darkMode = !darkMode; localStorage.setItem('dark', darkMode)" class="p-2 rounded-full bg-slate-200 dark:bg-slate-800 hover:scale-110 transition">
+                <span x-show="!darkMode">🌙</span><span x-show="darkMode">☀️</span>
+            </button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-xl mb-6 border border-slate-200 dark:border-slate-700">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm opacity-70">Current Liquidity</p>
+                    <h2 class="text-5xl font-black mt-2" :class="balance < 0 ? 'text-red-500' : 'text-emerald-500'">
+                        ₱<span x-text="balance.toLocaleString()"></span>
+                    </h2>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs opacity-70">Daily Limit</p>
+                    <input type="number" x-model="dailyLimit" @input="saveData" class="w-24 text-right bg-transparent font-bold text-xl outline-none border-b border-dashed border-slate-400">
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <div class="flex justify-between text-xs mb-1 opacity-70 font-medium">
+                    <span>Daily Spend Progress</span>
+                    <span x-text="Math.round((dailySpent / dailyLimit) * 100) + '%'"></span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-3 rounded-full overflow-hidden">
+                    <div class="h-full transition-all duration-500" 
+                         :class="dailySpent > dailyLimit ? 'bg-rose-500' : 'bg-emerald-500'"
+                         :style="`width: ${Math.min((dailySpent / dailyLimit) * 100, 100)}%`"
+                    ></div>
+                </div>
+                <p class="text-[10px] mt-2 opacity-50 uppercase tracking-widest">Saved Today: ₱<span x-text="dailySaved"></span></p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="flex flex-col gap-2">
+                <input type="number" x-model="amount" placeholder="Amount" class="p-4 rounded-2xl bg-white dark:bg-slate-800 ring-2 ring-slate-200 dark:ring-slate-700 outline-none focus:ring-emerald-400 transition">
+                <input type="text" x-model="label" placeholder="What for?" class="p-4 rounded-2xl bg-white dark:bg-slate-800 ring-2 ring-slate-200 dark:ring-slate-700 outline-none focus:ring-emerald-400 transition">
+            </div>
+            <div class="flex flex-col gap-2">
+                <button @click="addEntry('income')" class="h-1/2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl shadow-lg active:scale-95 transition">Add Cash</button>
+                <button @click="addEntry('expense')" class="h-1/2 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-2xl shadow-lg active:scale-95 transition">Liquidate</button>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700">
+                <h3 class="font-bold mb-4">Analytics</h3>
+                <canvas id="myChart"></canvas>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex justify-between items-center px-2">
+                    <h3 class="font-bold">Recent</h3>
+                    <button @click="clearData" class="text-[10px] text-rose-500 opacity-50 hover:opacity-100 uppercase tracking-tighter">Clear All</button>
+                </div>
+                <div class="overflow-y-auto max-h-[300px] pr-2 space-y-3">
+                    <template x-for="item in transactions" :key="item.id">
+                        <div class="flex justify-between items-center bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm">
+                            <div>
+                                <p class="font-semibold text-sm" x-text="item.label"></p>
+                                <p class="text-[10px] opacity-50" x-text="item.date"></p>
+                            </div>
+                            <p class="font-bold" :class="item.type === 'income' ? 'text-emerald-500' : 'text-rose-500'" 
+                               x-text="(item.type === 'income' ? '+' : '-') + ' ₱' + item.amount">
+                            </p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

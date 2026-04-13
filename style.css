@@ -1,0 +1,28 @@
+/* Tailwind Configuration Hook */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom Scrollbar for the transaction list */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+    background: #334155;
+}
+
+/* Custom Tailwind Config (if not using CDN) */
+:root {
+    --emerald-primary: #10b981;
+    --rose-primary: #f43f5e;
+}
